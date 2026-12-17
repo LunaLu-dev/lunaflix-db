@@ -2,13 +2,15 @@ const { MongoClient } = require('mongodb');
 const http = require('http');
 const url = require('url');
 
-const uri = 'mongodb://10.0.2.172:7002/?directConnection=true';
+const uri = 'mongodb://10.0.2.172:7007/?directConnection=true';
 
 const client = new MongoClient(uri);
 
-const database = client.db("wishlist");
+const database = client.db("jellyfin");
 
-async function main() {
+let page = 0;
+
+async function index() {
     const server = http.createServer(async (req, res) => {
 
         res.statusCode = 200;
@@ -19,10 +21,11 @@ async function main() {
 
 
         const query = url.parse(req.url, true).query;
-        const {get} = query;
+        const {get, p} = query;
 
-        const page = req.query.page || 0;
-        const resultsPerPage = 20;
+        page = parseInt(p);
+
+        console.log(page);
 
         try {
             let response_value;
@@ -31,7 +34,7 @@ async function main() {
                 response_value = await GetMovies();
             }
 
-            console.log(response_value);
+            //console.log(response_value);
             res.end(JSON.stringify(response_value));
         } catch (error) {
             res.writeHead(500, { 'Content-Type': 'text/plain' });
@@ -47,9 +50,9 @@ async function main() {
 }
 
 async function GetMovies() {
-    const categoriesCursor = database.collection("jellyfin").find().limit(resultsPerPage).skip(page);
+    const categoriesCursor = database.collection("jellyfin").find().sort({name: 1}).limit(20).skip(page * 20);
     return await categoriesCursor.toArray(); // Return categories
 }
 
-void main();
+void index();
 
