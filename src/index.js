@@ -21,9 +21,11 @@ async function index() {
 
 
         const query = url.parse(req.url, true).query;
-        const {get, p} = query;
+        const {get, p, SearchQuery} = query;
+
 
         page = parseInt(p);
+        L_SearchQuery = SearchQuery
 
         console.log(page);
 
@@ -32,6 +34,8 @@ async function index() {
             res.writeHead(200, { 'Content-Type': 'text/plain' });
             if(get === "movies"){
                 response_value = await GetMovies();
+            }else if (get === "S_movies"){
+                response_value = await SearchMovies();
             }
 
             //console.log(response_value);
@@ -43,14 +47,24 @@ async function index() {
     });
 
     const PORT = 7001;
-    const HOST = '10.0.2.172';
+    const HOST = '127.0.0.1';
     server.listen(PORT, () => {
         console.log(`Server running on ${HOST}:${PORT}`);
     });
 }
 
 async function GetMovies() {
-    const categoriesCursor = database.collection("jellyfin").find().sort({name: 1}).limit(20).skip(page * 20);
+    const categoriesCursor = database.collection("jellyfin").find({
+        type: 'movie'
+    }).sort({name: 1}).limit(20).limit(20).skip(page * 20);
+    return await categoriesCursor.toArray(); // Return categories
+}
+
+async function SearchMovies() {
+    const categoriesCursor = database.collection("jellyfin").find({
+        name:{$regex:'esp',$options:'i'},
+        type: "movie"
+    }).sort({name: 1}).limit(20).skip(page * 20);
     return await categoriesCursor.toArray(); // Return categories
 }
 
