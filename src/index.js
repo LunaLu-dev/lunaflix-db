@@ -9,6 +9,7 @@ const client = new MongoClient(uri);
 const database = client.db("jellyfin");
 
 let page = 0;
+let L_SearchQuery = "";
 
 async function index() {
     const server = http.createServer(async (req, res) => {
@@ -62,7 +63,7 @@ async function GetMovies() {
 
 async function SearchMovies() {
     const categoriesCursor = database.collection("jellyfin").find({
-        name:{$regex:'esp',$options:'i'},
+        name:{$regex:L_SearchQuery,$options:'i'},
         type: "movie"
     }).sort({name: 1}).limit(20).skip(page * 20);
     return await categoriesCursor.toArray(); // Return categories
