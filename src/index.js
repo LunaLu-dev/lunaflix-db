@@ -10,7 +10,6 @@ const database = client.db("jellyfin");
 
 let page = 0;
 let L_SearchQuery = "";
-let L_sho_id = ""
 
 async function index() {
     const server = http.createServer(async (req, res) => {
@@ -25,7 +24,6 @@ async function index() {
         const query = url.parse(req.url, true).query;
         const {get, p, show, SearchQuery} = query;
 
-        L_sho_id = show
         page = parseInt(p);
         L_SearchQuery = SearchQuery
 
@@ -38,10 +36,12 @@ async function index() {
                 response_value = await GetMovies();
             }else if (get === "S_movies"){
                 response_value = await SearchMovies();
+            }else if (get === "anime"){
+                response_value = await SearchMovies();
+            }else if (get === "S_anime"){
+                response_value = await SearchMovies();
             }else if (get === "shows"){
                 response_value = await GetShows();
-            }else if (get === "seasons"){
-                response_value = await GetSeason();
             }
 
             //console.log(response_value);
@@ -53,7 +53,7 @@ async function index() {
     });
 
     const PORT = 7001;
-    const HOST = '127.0.0.1';
+    const HOST = '10.0.2.172';
     server.listen(PORT, () => {
         console.log(`Server running on ${HOST}:${PORT}`);
     });
@@ -74,19 +74,33 @@ async function SearchMovies() {
     return await categoriesCursor.toArray(); // Return categories
 }
 
+async function GetAnime() {
+    const categoriesCursor = database.collection("jellyfin").find({
+        type: 'anime'
+    }).sort({name: 1}).limit(20).limit(20).skip(page * 20);
+    return await categoriesCursor.toArray(); // Return categories
+}
+
+async function SearchAnime() {
+    const categoriesCursor = database.collection("jellyfin").find({
+        name:{$regex:L_SearchQuery,$options:'i'},
+        type: "anime"
+    }).sort({name: 1}).limit(20).skip(page * 20);
+    return await categoriesCursor.toArray(); // Return categories
+}
+
 async function GetShows() {
     const categoriesCursor = database.collection("shows").find({})
 
     return await categoriesCursor.toArray();
 }
 
-async function GetSeason() {
-    const categoriesCursor = database.collection("seasons").find({
-        show_id: L_sho_id
-    }).sort({name: 1}).limit(20).skip(page * 20);
-
-    return await categoriesCursor.toArray();
-}
+//async function GetSeason() {
+//    const categoriesCursor = database.collection("seasons").find({
+//    }).sort({name: 1}).limit(20).skip(page * 20);
+//
+//    return await categoriesCursor.toArray();
+//}
 
 void index();
 
