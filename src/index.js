@@ -37,9 +37,9 @@ async function index() {
             }else if (get === "S_movies"){
                 response_value = await SearchMovies();
             }else if (get === "anime"){
-                response_value = await SearchMovies();
+                response_value = await GetAnime();
             }else if (get === "S_anime"){
-                response_value = await SearchMovies();
+                response_value = await SearchAnime();
             }else if (get === "shows"){
                 response_value = await GetShows();
             }
