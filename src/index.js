@@ -10,6 +10,7 @@ const database = client.db("jellyfin");
 
 let page = 0;
 let L_SearchQuery = "";
+let show_id = "";
 
 async function index() {
     const server = http.createServer(async (req, res) => {
@@ -25,9 +26,8 @@ async function index() {
         const {get, p, show, SearchQuery} = query;
 
         page = parseInt(p);
-        L_SearchQuery = SearchQuery
-
-        console.log(page);
+        L_SearchQuery = SearchQuery;
+        show_id = show;
 
         try {
             let response_value;
@@ -42,6 +42,8 @@ async function index() {
                 response_value = await SearchAnime();
             }else if (get === "shows"){
                 response_value = await GetShows();
+            }else if (get === "seasons"){
+                response_value = await GetSeasons();
             }
 
             //console.log(response_value);
@@ -90,7 +92,17 @@ async function SearchAnime() {
 }
 
 async function GetShows() {
-    const categoriesCursor = database.collection("shows").find({})
+    const categoriesCursor = database.collection("shows").find({
+
+    }).sort({name: 1}).limit(20).skip(page * 20);
+
+    return await categoriesCursor.toArray();
+}
+
+async function GetSeasons() {
+    const categoriesCursor = database.collection("seasons").find({
+        show_id: show_id
+    }).sort({name: 1}).limit(20).skip(page * 20);
 
     return await categoriesCursor.toArray();
 }
